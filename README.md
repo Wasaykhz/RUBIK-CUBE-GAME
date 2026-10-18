@@ -1,2 +1,2 @@
-# Rubiks Cube-Game
+# Rubiks Cube - Game
 3D Interactive Rubik’s Cube Game in C using Raylib.
