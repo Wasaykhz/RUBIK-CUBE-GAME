@@ -82,3 +82,35 @@ static int goal(int s[], int stage, int k)
     for (i = 0; i < 4; i++) if (!ok(s, te[i])) return 0;
     return 1;
 }
+
+/* carry out an algorithm such as "R U R' U2" on s (and write it to the solution if rec) */
+static void play(int s[], const char a[], int rec)
+{
+    int i = 0, f, cw, times;
+    while (a[i]) {
+        if (a[i] == ' ') { i++; continue; }
+        for (f = 0; "UDFBLR"[f] != a[i]; f++) ;
+        i++;
+        cw = 1;  times = 1;
+        if (a[i] == '\'')      { cw = 0; i++; }
+        else if (a[i] == '2')  { times = 2; i++; }
+        while (times--) {
+            turn(s, f, cw);
+            if (rec && nsol < 699) sol[nsol++] = f * 2 + !cw;
+        }
+    }
+}
+
+static void add(const char a[])
+{
+    strcpy(alg[nalg], a);
+    kind[nalg] = (strlen(a) <= 2) ? a[0] : '-';
+    nalg++;
+}
+
+static char rot(char c)     /* turn the algorithm to the next side: F->R->B->L->F */
+{
+    switch (c) { case 'F': return 'R'; case 'R': return 'B';
+                 case 'B': return 'L'; case 'L': return 'F'; }
+    return c;
+}
