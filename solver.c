@@ -114,3 +114,20 @@ static char rot(char c)     /* turn the algorithm to the next side: F->R->B->L->
                  case 'B': return 'L'; case 'L': return 'F'; }
     return c;
 }
+
+static void addrot(const char a[])       /* add the algorithm for all 4 sides */
+{
+    char b[48];
+    strcpy(b, a);
+    for (int r = 0; r < 4; r++) {
+        add(b);
+        for (int i = 0; b[i]; i++) b[i] = rot(b[i]);
+    }
+}
+
+static char opposite(char c)
+{
+    switch (c) { case 'U': return 'D'; case 'D': return 'U'; case 'F': return 'B';
+                 case 'B': return 'F'; case 'L': return 'R'; case 'R': return 'L'; }
+    return '-';
+}
