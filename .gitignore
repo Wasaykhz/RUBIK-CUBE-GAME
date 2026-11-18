@@ -1,7 +1,0 @@
-*.exe
-*.o
-*.log
-build.local.bat
-.vscode/
-tests/t_cube
-tests/t_game
