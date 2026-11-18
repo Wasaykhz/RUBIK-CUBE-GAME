@@ -1,5 +1,5 @@
-/* solver.c - Abdul Wasy (26K-0023)
-   solve() reads the global array cube and fills sol[] with the moves. */
+// solve() reads the global array cube and fills sol[] with the moves. */
+
 #include <stdio.h>
 #include <string.h>
 #include "cube.h"
@@ -130,4 +130,85 @@ static char opposite(char c)
     switch (c) { case 'U': return 'D'; case 'D': return 'U'; case 'F': return 'B';
                  case 'B': return 'F'; case 'L': return 'R'; case 'R': return 'L'; }
     return '-';
+}
+
+static void sets(int stage)             /* choose the building blocks of a stage */
+{
+    char t[48];
+    int i;
+    nalg = 0;
+    if (stage == 0) {
+        for (i = 0; i < 6; i++) {
+            sprintf(t, "%c", "UDFBLR"[i]);  add(t);
+            sprintf(t, "%c'", "UDFBLR"[i]); add(t);
+            sprintf(t, "%c2", "UDFBLR"[i]); add(t);
+        }
+        return;
+    }
+    add("U"); add("U'"); add("U2");
+    if (stage == 1)
+        for (i = 0; i < 4; i++) {
+            sprintf(t, "%c U %c' U'", "FRBL"[i], "FRBL"[i]); add(t);
+            sprintf(t, "%c' U' %c U", "FRBL"[i], "FRBL"[i]); add(t);
+        }
+    if (stage == 2) { addrot("U R U' R' U' F' U F"); addrot("U' L' U L U F U' F'"); }
+    if (stage == 3) { addrot("F R U R' U' F'");     addrot("F U R U' R' F'"); }
+    if (stage == 4) { addrot("R U R' U R U2 R'");   addrot("R U2 R' U' R U' R'"); }
+    if (stage == 5) { addrot("U R U' L' U R' U' L"); addrot("L' U R U' L U R' U"); }
+    if (stage == 6) { addrot("R U' R U R U R U' R' U' R2");
+                      addrot("R2 U R U R' U' R' U' R' U R'"); }
+}
+
+/* try every sequence of exactly maxd blocks; 1 if one reaches the goal */
+static int dfs(int s[], int depth, int maxd, char last, int stage, int k)
+{
+    int t[54], i, j;
+    if (depth == maxd) return goal(s, stage, k);
+    for (i = 0; i < nalg; i++) {
+        if (kind[i] != '-' && last != '-' &&
+            (kind[i] == last || (kind[i] == opposite(last) && kind[i] < last)))
+            continue;                               /* pointless order of turns */
+        for (j = 0; j < 54; j++) t[j] = s[j];
+        play(t, alg[i], 0);
+        path[depth] = i;
+        if (dfs(t, depth + 1, maxd, kind[i], stage, k)) return 1;
+    }
+    return 0;
+}
+
+/* remove pointless moves: U U' disappears, U U U becomes U' */
+static void tidy(int from)
+{
+    int out[700], n = 0, i;
+    for (i = from; i < nsol; i++) {
+        if (n > 0 && out[n-1] / 2 == sol[i] / 2 && out[n-1] % 2 != sol[i] % 2) { n--; continue; }
+        out[n++] = sol[i];
+        if (n >= 3 && out[n-1] == out[n-2] && out[n-2] == out[n-3]) { n -= 3; out[n++] = sol[i] ^ 1; }
+    }
+    for (i = 0; i < n; i++) sol[from + i] = out[i];
+    nsol = from + n;
+}
+
+int solve(void)
+{
+    static int pieces[7] = { 4, 4, 4, 1, 1, 1, 1 };
+    static int maxd[7]   = { 8, 9, 6, 6, 7, 6, 6 };
+    int s[54], stage, k, d, i;
+
+    init();
+    for (i = 0; i < 54; i++) s[i] = cube[i];
+    nsol = 0;
+    for (stage = 0; stage < 7; stage++) {
+        stage_start[stage] = nsol;
+        sets(stage);
+        for (k = 0; k < pieces[stage]; k++) {
+            for (d = 0; d <= maxd[stage]; d++)
+                if (dfs(s, 0, d, '-', stage, k)) break;
+            if (d > maxd[stage]) return 0;
+            for (i = 0; i < d; i++) play(s, alg[path[i]], 1);
+        }
+        tidy(stage_start[stage]);
+    }
+    stage_start[7] = nsol;
+    return is_solved(s);
 }
