@@ -1,3 +1,4 @@
+/* input.c - Abdul Hayee (26K-0026), keyboard and mouse */
 #include "raylib.h"
 #include "game.h"
 #include "input.h"
