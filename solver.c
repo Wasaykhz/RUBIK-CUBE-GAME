@@ -1,5 +1,5 @@
-// solve() reads the global array cube and fills sol[] with the moves. */
-
+/* solver.c - Abdul Wasy (26K-0023)
+   solve() reads the global array cube and fills sol[] with the moves. */
 #include <stdio.h>
 #include <string.h>
 #include "cube.h"
