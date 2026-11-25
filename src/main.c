@@ -16,7 +16,7 @@ int main(void)
     srand((unsigned)time(NULL));
     gameInit();
     SetConfigFlags(FLAG_MSAA_4X_HINT);
-    InitWindow(1100, 720, "3D Interactive Rubik's Cube");
+    InitWindow(1600, 900, "3D Interactive Rubik's Cube");
     SetTargetFPS(60);
     renderInit();
 

@@ -59,7 +59,7 @@ Open a terminal (for example the VS Code terminal) inside the project folder, th
    ```
    .\game.exe
    ```
-   A window (1100 x 720) opens. Press S to scramble, then ENTER to watch the solver.
+   A window (1600 x 900) opens. Press S to scramble, then ENTER to watch the solver.
    The text starting with `INFO:` in the terminal is raylib's normal start-up log, not an error.
 
 If you do not want to use `build.bat`, this is the command it runs (change the raylib path):
