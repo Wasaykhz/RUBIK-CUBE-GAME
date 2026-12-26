@@ -1,90 +1,61 @@
-# 3D Interactive Rubik's Cube Game (C + raylib)
+# 3D Rubik’s Cube
 
-This is our Programming Fundamentals project. It is a 3D Rubik's Cube written in C with
-raylib. The player can turn the faces, scramble the cube, or press ENTER and let the game
-solve it step by step. While it solves, the screen shows the stage it is in, the current
-move and the moves coming next.
+A 3D puzzle game and seven-stage solver built in C with raylib at FAST-NUCES Karachi. Scramble the cube, solve it by hand, or watch the solver turn one face at a time.
 
-Team: Abdul Wasy (26K-0023), Abdul Hayee (26K-0026), Fiza Zafar (26K-0048)
+![A scrambled cube solved in stages with pause and single-step playback](https://github.com/user-attachments/assets/745e4344-422b-4443-b593-f553fd600871)
 
-## Controls
-| Key | Action |
-|---|---|
-| U D F B L R | turn that face (hold Shift for the other direction) |
-| S | scramble |
-| Space | reset |
-| Enter | solve the cube step by step |
-| P / N / C | pause / one single step / cancel the solver |
-| + / - | animation speed |
-| V | camera follows the solver stage (on/off) |
-| mouse drag, arrow keys, wheel | look around, zoom |
+*Accelerated playback from the game's renderer. The panel on the right tracks the seven stages of the solution.*
 
-## Setting up raylib (Windows)
-You only need to do this once on each computer.
+## Team
 
-1. Download the official raylib Windows installer from https://www.raylib.com and install it.
-   By default it installs to `C:\raylib`. It includes the raylib files and a compiler
-   (w64devkit), so you do not need to install anything else.
-2. After installing, check that these two things exist:
-   - `C:\raylib\raylib\src` containing `raylib.h` and `libraylib.a`
-   - `C:\raylib\w64devkit\bin` containing `gcc.exe`
-3. Get the project: clone the repository or download it as a ZIP.
-   ```
-   git clone https://github.com/Wasaykhz/RUBIK-CUBE-GAME.git
-   cd RUBIK-CUBE-GAME
-   ```
+| Contributor | Work |
+| --- | --- |
+| [Abdul Wasy Khanzada](https://github.com/Wasaykhz) | Cube representation, face rotations and solver |
+| Fiza Zafar | 3D rendering, camera and on-screen display |
+| Abdul Hayee | Game logic, input and main loop |
 
-## Building and running the game
-Open a terminal (for example the VS Code terminal) inside the project folder, then:
+## Try it
 
-1. Put raylib's compiler first in the PATH. This must be done in every new terminal window:
-   ```
-   $env:Path = "C:\raylib\w64devkit\bin;" + $env:Path
-   ```
-2. Check that the right compiler is used. The first line printed should be
-   `C:\raylib\w64devkit\bin\gcc.exe`:
-   ```
-   where.exe gcc
-   ```
-3. If raylib is not installed in `C:\raylib`, open `build.bat` and change this line to the
-   folder that contains `raylib.h` and `libraylib.a` (use forward slashes):
-   ```
-   set RAYLIB=C:/raylib/raylib/src
-   ```
-4. Build the game. It should print `Build OK - run game.exe`:
-   ```
-   .\build.bat
-   ```
-5. Run the game:
-   ```
-   .\game.exe
-   ```
-   A window (1600 x 900) opens. Press S to scramble, then ENTER to watch the solver.
-   The text starting with `INFO:` in the terminal is raylib's normal start-up log, not an error.
+Press **S** to scramble and **Enter** to start the solver. Press **P** to pause, then **N** to step through the next move. The right panel shows the current stage, the move in progress and the upcoming turns.
 
-If you do not want to use `build.bat`, this is the command it runs (change the raylib path):
-```
-gcc src/main.c src/cube.c src/solver.c src/game.c src/input.c src/render.c src/hud.c -o game.exe -std=c99 -Wall -Wextra -I src -I C:/raylib/raylib/src -L C:/raylib/raylib/src -lraylib -lopengl32 -lgdi32 -lwinmm
+| Control | Action |
+| --- | --- |
+| U, D, F, B, L, R | Turn a face. Hold Shift to reverse the turn. |
+| S / Space | Scramble / reset |
+| Enter | Start solving |
+| P / N / C | Pause or resume / step once while paused / cancel |
+| + / − | Adjust turn speed |
+| V | Toggle the camera that follows the solver |
+| Mouse drag or arrow keys / scroll wheel | Orbit / zoom |
+
+## How the solver works
+
+[Cube logic](src/cube.c) tracks 54 stickers. Each has a position and an outward direction. At startup, the program calculates where every sticker moves during a clockwise turn of each face. A reverse turn uses the same mapping three times.
+
+The [solver](src/solver.c) works on a copy of the scrambled cube. It builds the bottom cross, places the bottom corners and solves the middle layer. It then forms the top cross, turns the top corners, places those corners and finally places the top edges.
+
+At each stage, it searches short sequences first and checks that earlier work is preserved. It removes redundant turns before the game plays back the solution. The search has a depth limit for each stage and does not guarantee the shortest solution.
+
+## Build on Windows
+
+Install [raylib](https://www.raylib.com/) with its bundled GCC toolchain. The team’s [build script](build.bat) expects the headers and static library in `C:/raylib/raylib/src`. If your installation is elsewhere, update `RAYLIB` in the script and the compiler path below.
+
+Run these commands in PowerShell from the repository root.
+
+```powershell
+$env:Path = "C:\raylib\w64devkit\bin;" + $env:Path
+.\build.bat
+.\game.exe
 ```
 
-## Common problems
-| Problem | Reason and fix |
-|---|---|
-| Many `undefined reference to 'InitWindow'` (or `DrawText`, `IsKeyDown`...) errors, then `Build FAILED` | The wrong compiler is being used (for example `C:\MinGW\bin\gcc.exe`). Run step 1 above in the same terminal, check with `where.exe gcc`, and build again. |
-| `raylib.h: No such file or directory` | The `RAYLIB` path in `build.bat` is wrong. Set it to the folder that contains `raylib.h`. |
-| `gcc` is not recognized | The PATH was not set in this terminal. Run step 1 again. |
-| `game.exe` is not created | Read the first error line printed by `build.bat`; the cause is usually one of the three above. |
+If the compiler cannot find `raylib.h`, check the include path in the script. For linker errors, run `where.exe gcc` and confirm the bundled compiler is first.
 
-## Files and who wrote them
-| Files | Written by | Part |
-|---|---|---|
-| `src/cube.*`, `src/solver.*` | Abdul Wasy | the cube and the solver |
-| `src/render.*`, `src/hud.*` | Fiza Zafar | 3D model of the cube, camera, text on the screen |
-| `src/game.*`, `src/input.*`, `src/main.c` | Abdul Hayee | controls, game rules, main loop |
-| `build.bat` | team | builds the game with the raylib compiler |
+## Test the solver
 
-Each frame, `main.c` runs: `readInput` -> `updateGame` -> `cameraUpdate` -> `drawScene` -> `drawText`.
+The [test program](tests/test_solver.c) runs without a graphics window or raylib. It checks each face against its inverse and four successive quarter turns. It then scrambles the cube 100 times, replays each solution and compares all 54 stickers with the solved state.
 
-We kept the code simple on purpose: global variables, arrays and functions. We did not
-declare any structs or pointers ourselves (raylib's own types such as `Vector3` and `Color`
-are used as they are).
+```sh
+gcc -std=c99 -O2 -Wall -Wextra -I src tests/test_solver.c src/cube.c src/game.c src/solver.c -o test_solver
+```
+
+Run `./test_solver` on Linux or macOS, or `.\test_solver.exe` in PowerShell. A failed check returns a nonzero exit code. The random seed is fixed at 42, although different C libraries can produce different sequences.
