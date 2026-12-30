@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  solver-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Compile and run solver tests
+        run: |
+          gcc -std=c99 -O2 -Wall -Wextra -I src tests/test_solver.c src/cube.c src/game.c src/solver.c -o test_solver
+          ./test_solver
